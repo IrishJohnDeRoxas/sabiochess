@@ -3,6 +3,7 @@ import { TestBed } from '@angular/core/testing';
 import { GameAnalysisService } from './game-analysis.service';
 import { OpeningBookService } from './opening-book.service';
 import { SettingsService } from './settings.service';
+import { classifyMove, isSacrificeMove } from '../utils/analysis-scoring.util';
 
 describe('GameAnalysisService', () => {
   let service: GameAnalysisService;
@@ -71,65 +72,58 @@ describe('GameAnalysisService', () => {
   it('should not award brilliant to quiet King moves', () => {
     const fenBefore = 'r6r/pk1qR1pp/3P4/2p4p/5Bn1/2Q5/PPP2PPP/4R1K1 w - - 0 25';
     const fenAfter = 'r6r/pk1qR1pp/3P4/2p4p/5Bn1/2Q5/PPP2PPP/4R1K1 b - - 1 25';
-    // Access private methods for test verification
-    const svc = service as any;
-    const isSacrifice = svc.isSacrificeMove(fenBefore, fenAfter, 'g1', 'g1', 'k', undefined);
+    const isSacrifice = isSacrificeMove(fenBefore, fenAfter, 'g1', 'g1', 'k', undefined);
     expect(isSacrifice).toBe(false);
 
-    const classification = svc.classifyMove(0, 250, true, 90, isSacrifice, 90);
+    const classification = classifyMove(0, 250, true, 90, isSacrifice, 90);
     expect(classification).toBe('best');
   });
 
   it('should not treat defended normal piece trades as sacrifices', () => {
-    const svc = service as any;
     // Position where White plays Nxd4 capturing on d4 with Queen defending d4
     const fenBefore = 'r1bqkbnr/pppp1ppp/2n5/4p3/3P4/5N2/PPP1PPPP/RNBQKB1R w KQkq - 0 3';
     const fenAfter = 'r1bqkbnr/pppp1ppp/2n5/4p3/3N4/8/PPP1PPPP/RNBQKB1R b KQkq - 0 3';
-    const isSacrifice = svc.isSacrificeMove(fenBefore, fenAfter, 'f3', 'd4', 'n', 'p');
+    const isSacrifice = isSacrificeMove(fenBefore, fenAfter, 'f3', 'd4', 'n', 'p');
     expect(isSacrifice).toBe(false);
 
-    const classification = svc.classifyMove(0, 0, true, 50, isSacrifice, 50);
+    const classification = classifyMove(0, 0, true, 50, isSacrifice, 50);
     expect(classification).toBe('best');
   });
 
   it('should not treat equal minor piece trades (like Bxb5) as sacrifices', () => {
-    const svc = service as any;
     // White plays Bb5, Black plays Bxb5 (bishop takes bishop)
     const fenBefore = 'r1bqk1nr/pppp1ppp/2n5/1B2p3/4P3/5N2/PPPP1PPP/RNBQK2R b KQkq - 1 3';
     const fenAfter = 'r1bqk1nr/pppp1ppp/2n5/1b2p3/4P3/5N2/PPPP1PPP/RNBQK2R w KQkq - 0 4';
-    const isSacrifice = svc.isSacrificeMove(fenBefore, fenAfter, 'f8', 'b5', 'b', 'b');
+    const isSacrifice = isSacrificeMove(fenBefore, fenAfter, 'f8', 'b5', 'b', 'b');
     expect(isSacrifice).toBe(false);
 
-    const classification = svc.classifyMove(0, 0, true, 50, isSacrifice, 50);
+    const classification = classifyMove(0, 0, true, 50, isSacrifice, 50);
     expect(classification).toBe('best');
   });
 
   it('should not classify queen pawn grabs as sacrifices when a pre-existing threat exists elsewhere', () => {
-    const svc = service as any;
     // Black plays Qxb2 capturing a pawn while Black has c6 knight attacked by d5 pawn
     const fenBefore = 'r4rk1/pp3p1p/2n1p1pQ/3pP3/8/5P2/PqP3PP/R3K1NR b KQ - 1 15';
     const fenAfter = 'r4rk1/pp3p1p/2n1p1pQ/3pP3/8/5P2/P1P3PP/1q2K1NR w K - 0 16';
-    const isSacrifice = svc.isSacrificeMove(fenBefore, fenAfter, 'b2', 'b1', 'q', 'r');
+    const isSacrifice = isSacrificeMove(fenBefore, fenAfter, 'b2', 'b1', 'q', 'r');
     expect(isSacrifice).toBe(false);
   });
 
   it('should award brilliant to a genuine piece sacrifice that maintains a win', () => {
-    const svc = service as any;
     // Classical Greek Gift or bishop sacrifice on f7
     const fenBefore = 'r1bqk2r/pppp1ppp/2n2n2/2b1p3/2B1P3/3P1N2/PPP2PPP/RNBQK2R w KQkq - 0 5';
     // Bxf7+
     const fenAfter = 'r1bqk2r/pppp1Bpp/2n2n2/2b1p3/4P3/3P1N2/PPP2PPP/RNBQK2R b KQkq - 0 5';
-    const isSacrifice = svc.isSacrificeMove(fenBefore, fenAfter, 'c4', 'f7', 'b', 'p');
+    const isSacrifice = isSacrificeMove(fenBefore, fenAfter, 'c4', 'f7', 'b', 'p');
     expect(isSacrifice).toBe(true);
 
-    const classification = svc.classifyMove(0, 200, true, 60, isSacrifice, 70, 100);
+    const classification = classifyMove(0, 200, true, 60, isSacrifice, 70, 100);
     expect(classification).toBe('brilliant');
   });
 
   it('should not award brilliant in overwhelming blowout positions', () => {
-    const svc = service as any;
     // Up 98% win chance / +900 cp, sacrificing a piece is not a brilliancy
-    const classification = svc.classifyMove(0, -50, true, 98, true, 96, 900);
+    const classification = classifyMove(0, -50, true, 98, true, 96, 900);
     expect(classification).toBe('best');
   });
 
