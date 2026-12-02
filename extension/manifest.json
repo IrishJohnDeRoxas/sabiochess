@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "SabioChess - Free Chess Analysis & Game Review",
-  "version": "1.3.0",
+  "version": "1.3.1",
   "description": "Free chess analysis and game reviewer for Chess.com & Lichess. Instant Stockfish chess analyzer, eval bar, and blunder review.",
   "permissions": ["storage"],
   "host_permissions": [
@@ -24,7 +24,7 @@
         "https://lichess.org/*",
         "https://*.lichess.org/*"
       ],
-      "js": ["src/content/content.js"],
+      "js": ["dist/content.js"],
       "css": ["src/content/content.css"],
       "run_at": "document_idle"
     }

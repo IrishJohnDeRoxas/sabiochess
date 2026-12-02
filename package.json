@@ -9,7 +9,8 @@
     "watch": "ng build --watch --configuration development",
     "test": "vitest run",
     "test:watch": "vitest",
-    "package:extension": "python3 -c \"import shutil; shutil.make_archive('sabiochess-extension', 'zip', 'extension')\""
+    "build:extension": "tsc -p extension/tsconfig.json --noEmit && esbuild extension/src/content/content.ts --bundle --outfile=extension/dist/content.js --format=iife --target=chrome120",
+    "package:extension": "npm run build:extension && python3 -c \"import shutil; shutil.make_archive('sabiochess-extension', 'zip', 'extension')\""
   },
   "private": true,
   "license": "GPL-3.0-only",

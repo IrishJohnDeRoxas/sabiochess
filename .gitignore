@@ -34,6 +34,7 @@ yarn-error.log
 *.mov
 !public/extension-install.mp4
 sabiochess-extension.zip
+extension/dist/
 /.angular/cache
 .sass-cache/
 /connect.lock
