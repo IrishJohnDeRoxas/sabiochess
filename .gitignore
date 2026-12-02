@@ -33,6 +33,7 @@ yarn-error.log
 *.mp4
 *.mov
 !public/extension-install.mp4
+sabiochess-extension.zip
 /.angular/cache
 .sass-cache/
 /connect.lock
